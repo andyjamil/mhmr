@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MHMR Pro v1.50 - Control Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-4xl mx-auto p-4 md:p-6">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-blue-400">MHMR PRO v1.50</h1>
+        <p class="text-xs text-slate-400">Live MT5 Control Panel • Last Trade • DD Max • Profit Today</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lastTradeBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          LAST TRADE ON
+        </span>
+        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+          RUNNING
+        </span>
+        <span id="symbolBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40">
+          XAUUSD
+        </span>
+      </div>
+    </div>
+
+    <!-- Main KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Equity / Balance</p>
+        <p id="equityVal" class="text-xl font-bold text-white">$0.00</p>
+        <p id="balanceVal" class="text-[11px] text-slate-500 mt-1">Balance: $0.00</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Profit Today</p>
+        <p id="profitTodayVal" class="text-xl font-bold text-emerald-400">$0.00</p>
+        <p class="text-[11px] text-slate-500 mt-1">Closed hari ini</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">DD Max (Harian/All)</p>
+        <p id="ddMaxVal" class="text-xl font-bold text-rose-400">$0.00</p>
+        <p id="ddMaxPctVal" class="text-[11px] text-rose-300/80 mt-1">0.00%</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Basket Floating</p>
+        <p id="basketVal" class="text-xl font-bold text-emerald-400">$0.00</p>
+        <p id="targetVal" class="text-[11px] text-slate-500 mt-1">Target: $10.00</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Active Layers</p>
+        <p class="text-xl font-bold text-white">
+          <span id="buyLayers" class="text-emerald-400">0</span>
+          <span class="text-slate-600 text-sm">/</span>
+          <span id="sellLayers" class="text-rose-400">0</span>
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">Buy / Sell</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 mb-1">Runners (SL+)</p>
+        <p id="runnerVal" class="text-xl font-bold text-amber-400">0</p>
+        <p id="runnerProfitVal" class="text-[11px] text-slate-500 mt-1">Profit: $0.00</p>
+      </div>
+    </div>
+
+    <!-- Remote Control Buttons -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-slate-300">Kontrol Jarak Jauh (EA)</h2>
+        <span id="cmdStatus" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button onclick="sendCommand('PAUSE')" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition">
+          ⏸ PAUSE
+        </button>
+        <button onclick="sendCommand('RESUME')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition">
+          ▶ RESUME
+        </button>
+        <button onclick="sendCommand('LASTTRADE_TOGGLE')" id="btnLastTrade" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition">
+          🏁 LAST TRADE
+        </button>
+        <button onclick="sendCommand('CLOSE_CYCLE')" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition">
+          🛑 CLOSE CYCLE
+        </button>
+      </div>
+    </div>
+
+    <!-- Cycle Detail -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-sm font-semibold text-slate-300 mb-3">Detail Siklus Aktif</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+        <div>
+          <span class="text-slate-500 block text-xs">Cycle ID</span>
+          <span id="cycleId" class="font-mono text-slate-200">-</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block text-xs">Master Price</span>
+          <span id="masterPrice" class="font-mono text-sky-400">-</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block text-xs">Update Terakhir</span>
+          <span id="lastUpdate" class="font-mono text-slate-300">-</span>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Progress Basket TP</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+          <div id="progressBar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Paste URL Google Apps Script Web App kamu di sini
+    const API_URL = "https://script.google.com/macros/s/AKfycbxe_8dYF0gy8wlyOzjOfkRlw-YSfDdf168J47CJi8_riljoLoVM1v6ncnhla27XCOmJ/exec";
+
+    async function sendCommand(cmd) {
+      const statusEl = document.getElementById("cmdStatus");
+      if (!API_URL) {
+        statusEl.textContent = "API_URL belum diisi";
+        return;
+      }
+      if (cmd === "CLOSE_CYCLE" && !confirm("Yakin tutup paksa siklus aktif sekarang?")) return;
+
+      statusEl.textContent = `Mengirim ${cmd}...`;
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ type: "command", command: cmd })
+        });
+        statusEl.textContent = `Terkirim: ${cmd} (tunggu ~5 dtk)`;
+      } catch (err) {
+        statusEl.textContent = "Gagal kirim perintah";
+      }
+    }
+
+    async function fetchTelemetry() {
+      let data = {
+        symbol: "XAUUSD",
+        status: "RUNNING",
+        lastTrade: false,
+        cycleId: "1766182001234",
+        masterPrice: 2645.50,
+        buyLayers: 2,
+        sellLayers: 4,
+        basketProfit: 6.45,
+        targetProfit: 10.00,
+        runners: 2,
+        runnerProfit: 14.20,
+        profitToday: 42.80,
+        ddMaxDollar: -18.50,
+        ddMaxPercent: 1.85,
+        balance: 1000.00,
+        equity: 1020.65
+      };
+
+      if (API_URL) {
+        try {
+          const res = await fetch(API_URL);
+          data = await res.json();
+        } catch (err) {
+          console.error("Gagal mengambil data:", err);
+        }
+      }
+
+      document.getElementById("symbolBadge").textContent = data.symbol;
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = data.status;
+      badge.className = data.status === "RUNNING"
+        ? "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+        : "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/40";
+
+      const ltBadge = document.getElementById("lastTradeBadge");
+      const ltBtn = document.getElementById("btnLastTrade");
+      if (data.lastTrade) {
+        ltBadge.classList.remove("hidden");
+        ltBtn.textContent = "🏁 LAST TRADE: ON";
+        ltBtn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2.5 px-3 rounded-lg text-xs transition";
+      } else {
+        ltBadge.classList.add("hidden");
+        ltBtn.textContent = "🏁 LAST TRADE: OFF";
+        ltBtn.className = "bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition";
+      }
+
+      document.getElementById("equityVal").textContent = `$${Number(data.equity).toFixed(2)}`;
+      document.getElementById("balanceVal").textContent = `Balance: $${Number(data.balance).toFixed(2)}`;
+
+      const ptVal = document.getElementById("profitTodayVal");
+      ptVal.textContent = `$${Number(data.profitToday || 0).toFixed(2)}`;
+      ptVal.className = (data.profitToday || 0) >= 0 ? "text-xl font-bold text-emerald-400" : "text-xl font-bold text-rose-400";
+
+      document.getElementById("ddMaxVal").textContent = `$${Number(data.ddMaxDollar || 0).toFixed(2)}`;
+      document.getElementById("ddMaxPctVal").textContent = `${Number(data.ddMaxPercent || 0).toFixed(2)}%`;
+
+      const bVal = document.getElementById("basketVal");
+      bVal.textContent = `$${Number(data.basketProfit).toFixed(2)}`;
+      bVal.className = data.basketProfit >= 0 ? "text-xl font-bold text-emerald-400" : "text-xl font-bold text-rose-400";
+
+      document.getElementById("targetVal").textContent = `Target: $${Number(data.targetProfit).toFixed(2)}`;
+      document.getElementById("buyLayers").textContent = data.buyLayers;
+      document.getElementById("sellLayers").textContent = data.sellLayers;
+      document.getElementById("runnerVal").textContent = data.runners;
+      document.getElementById("runnerProfitVal").textContent = `Profit: $${Number(data.runnerProfit).toFixed(2)}`;
+      document.getElementById("cycleId").textContent = data.cycleId;
+      document.getElementById("masterPrice").textContent = data.masterPrice;
+      document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString("id-ID");
+
+      const pct = Math.max(0, Math.min(100, (data.basketProfit / data.targetProfit) * 100));
+      document.getElementById("progressText").textContent = `${pct.toFixed(0)}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    fetchTelemetry();
+    setInterval(fetchTelemetry, 5000);
+  </script>
+</body>
+</html>
