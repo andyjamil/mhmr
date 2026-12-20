@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MHMR Pro v1.50 - Control Panel</title>
+  <title>MHMR Pro v1.52 - Control Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
@@ -11,8 +11,8 @@
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-blue-400">MHMR PRO v1.50</h1>
-        <p class="text-xs text-slate-400">Live MT5 Control Panel • Last Trade • DD Max • Profit Today</p>
+        <h1 class="text-2xl font-bold text-blue-400">MHMR PRO v1.52</h1>
+        <p class="text-xs text-slate-400">Live MT5 Control Panel • Last Trade • DD Max • Live Params</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="lastTradeBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
@@ -22,7 +22,7 @@
           RUNNING
         </span>
         <span id="symbolBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40">
-          XAUUSD
+          BTCUSD
         </span>
       </div>
     </div>
@@ -88,7 +88,7 @@
     </div>
 
     <!-- Cycle Detail -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-6">
       <h2 class="text-sm font-semibold text-slate-300 mb-3">Detail Siklus Aktif</h2>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
         <div>
@@ -115,11 +115,67 @@
         </div>
       </div>
     </div>
+
+    <!-- Input Parameter EA (Remote) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-slate-300">Input Parameter EA (Live)</h2>
+        <span id="paramStatus" class="text-xs text-slate-400"></span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Initial Lot</label>
+          <input id="pInitialLot" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Basket TP ($)</label>
+          <input id="pBasketTP" type="number" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Master Dist (pts)</label>
+          <input id="pMasterDist" type="number" step="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Layer Dist (pts)</label>
+          <input id="pLayerDist" type="number" step="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Layers Before Inc</label>
+          <input id="pLayersInc" type="number" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Lot Increment</label>
+          <input id="pLotInc" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Max Lot</label>
+          <input id="pMaxLot" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Partial Count</label>
+          <input id="pPartialCount" type="number" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Partial Close (%)</label>
+          <input id="pPartialPct" type="number" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+        <div class="col-span-2 md:col-span-3">
+          <label class="text-slate-400 block mb-1">Lock Profit SL+ (pts)</label>
+          <input id="pLockPts" type="number" step="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono">
+        </div>
+      </div>
+
+      <button onclick="sendParams()" class="mt-4 w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-xs transition">
+        💾 SIMPAN & KIRIM PARAMETER KE EA
+      </button>
+    </div>
   </div>
 
   <script>
     // Paste URL Google Apps Script Web App kamu di sini
-    const API_URL = "https://script.google.com/macros/s/AKfycbxe_8dYF0gy8wlyOzjOfkRlw-YSfDdf168J47CJi8_riljoLoVM1v6ncnhla27XCOmJ/exec";
+    const API_URL = "";
+    let paramsLoadedOnce = false;
 
     async function sendCommand(cmd) {
       const statusEl = document.getElementById("cmdStatus");
@@ -135,19 +191,73 @@
           method: "POST",
           body: JSON.stringify({ type: "command", command: cmd })
         });
-        statusEl.textContent = `Terkirim: ${cmd} (tunggu ~5 dtk)`;
+        statusEl.textContent = `Terkirim: ${cmd} (tunggu ~6 dtk)`;
       } catch (err) {
         statusEl.textContent = "Gagal kirim perintah";
       }
     }
 
+    async function sendParams() {
+      const statusEl = document.getElementById("paramStatus");
+      if (!API_URL) {
+        statusEl.textContent = "API_URL belum diisi";
+        return;
+      }
+
+      const vals = [
+        document.getElementById("pInitialLot").value,
+        document.getElementById("pBasketTP").value,
+        document.getElementById("pMasterDist").value,
+        document.getElementById("pLayerDist").value,
+        document.getElementById("pLayersInc").value,
+        document.getElementById("pLotInc").value,
+        document.getElementById("pMaxLot").value,
+        document.getElementById("pPartialCount").value,
+        document.getElementById("pPartialPct").value,
+        document.getElementById("pLockPts").value
+      ];
+
+      if (vals.some(v => v === "" || isNaN(v))) {
+        statusEl.textContent = "Isi semua kolom angka dulu";
+        return;
+      }
+
+      const cmd = "PARAMS:" + vals.join(",");
+      statusEl.textContent = "Mengirim parameter...";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ type: "command", command: cmd })
+        });
+        statusEl.textContent = "Terkirim! Tunggu ~6 dtk";
+      } catch (err) {
+        statusEl.textContent = "Gagal mengirim";
+      }
+    }
+
+    function fillParamsFromTelemetry(data) {
+      if (!data.params || paramsLoadedOnce) return;
+      document.getElementById("pInitialLot").value   = data.params.initialLot;
+      document.getElementById("pBasketTP").value     = data.params.basketTP;
+      document.getElementById("pMasterDist").value   = data.params.masterDist;
+      document.getElementById("pLayerDist").value    = data.params.layerDist;
+      document.getElementById("pLayersInc").value    = data.params.layersInc;
+      document.getElementById("pLotInc").value       = data.params.lotInc;
+      document.getElementById("pMaxLot").value       = data.params.maxLot;
+      document.getElementById("pPartialCount").value = data.params.partialCount;
+      document.getElementById("pPartialPct").value   = data.params.partialPct;
+      document.getElementById("pLockPts").value      = data.params.lockPts;
+      paramsLoadedOnce = true;
+    }
+
     async function fetchTelemetry() {
       let data = {
-        symbol: "XAUUSD",
+        symbol: "BTCUSD",
         status: "RUNNING",
         lastTrade: false,
         cycleId: "1766182001234",
-        masterPrice: 2645.50,
+        masterPrice: 47150.15,
         buyLayers: 2,
         sellLayers: 4,
         basketProfit: 6.45,
@@ -158,7 +268,19 @@
         ddMaxDollar: -18.50,
         ddMaxPercent: 1.85,
         balance: 1000.00,
-        equity: 1020.65
+        equity: 1020.65,
+        params: {
+          initialLot: 0.01,
+          basketTP: 10.0,
+          masterDist: 300,
+          layerDist: 300,
+          layersInc: 10,
+          lotInc: 0.01,
+          maxLot: 1.50,
+          partialCount: 3,
+          partialPct: 50,
+          lockPts: 150
+        }
       };
 
       if (API_URL) {
@@ -215,6 +337,8 @@
       const pct = Math.max(0, Math.min(100, (data.basketProfit / data.targetProfit) * 100));
       document.getElementById("progressText").textContent = `${pct.toFixed(0)}%`;
       document.getElementById("progressBar").style.width = `${pct}%`;
+
+      fillParamsFromTelemetry(data);
     }
 
     fetchTelemetry();
