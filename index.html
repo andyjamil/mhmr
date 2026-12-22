@@ -85,6 +85,9 @@
           🛑 CLOSE CYCLE
         </button>
       </div>
+      <button onclick="sendCommand('RUNNER_TOGGLE')" id="btnRunnerMode" class="mt-3 w-full bg-indigo-700 hover:bg-indigo-600 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition">
+        ⚖️ RUNNER: ATAS BAWAH
+      </button>
     </div>
 
     <!-- Cycle Detail -->
@@ -279,7 +282,8 @@
           maxLot: 1.50,
           partialCount: 3,
           partialPct: 50,
-          lockPts: 150
+          lockPts: 150,
+          runnerMode: 0
         }
       };
 
@@ -309,6 +313,17 @@
         ltBadge.classList.add("hidden");
         ltBtn.textContent = "🏁 LAST TRADE: OFF";
         ltBtn.className = "bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition";
+      }
+
+      if (data.params && typeof data.params.runnerMode !== "undefined") {
+        const rmBtn = document.getElementById("btnRunnerMode");
+        if (data.params.runnerMode === 0) {
+          rmBtn.textContent = "⚖️ RUNNER: ATAS BAWAH";
+          rmBtn.className = "mt-3 w-full bg-indigo-700 hover:bg-indigo-600 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition";
+        } else {
+          rmBtn.textContent = "🎯 RUNNER: DOMINAN SAJA";
+          rmBtn.className = "mt-3 w-full bg-orange-700 hover:bg-orange-600 text-white font-semibold py-2.5 px-3 rounded-lg text-xs transition";
+        }
       }
 
       document.getElementById("equityVal").textContent = `$${Number(data.equity).toFixed(2)}`;
