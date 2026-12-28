@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aurum Engine - Control Panel</title>
+  <!-- Favicon Tab Browser -->
+  <link rel="icon" type="image/png" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
@@ -12,9 +14,7 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-2xl">
       <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-400 text-2xl mb-3">
-          ⚡
-        </div>
+        <img src="logo.png" alt="Aurum Engine" class="w-20 h-20 mx-auto mb-3 object-contain drop-shadow-[0_0_12px_rgba(245,158,11,0.35)]" />
         <h1 class="text-2xl font-bold tracking-wide text-amber-400">AURUM ENGINE</h1>
         <p class="text-xs text-slate-400 mt-1">Multi-Account XAUUSD Control Panel</p>
       </div>
@@ -43,12 +43,15 @@
   <div id="appScreen" class="hidden max-w-5xl mx-auto p-4 md:p-6">
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-5">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-2xl font-bold text-amber-400 tracking-wide">AURUM ENGINE</h1>
-          <span id="roleBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">USER</span>
+      <div class="flex items-center gap-3">
+        <img src="logo.png" alt="Aurum Engine" class="w-11 h-11 object-contain drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-bold text-amber-400 tracking-wide">AURUM ENGINE</h1>
+            <span id="roleBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">USER</span>
+          </div>
+          <p class="text-xs text-slate-400">Halo, <span id="userDisplayName" class="text-slate-200 font-semibold">-</span></p>
         </div>
-        <p class="text-xs text-slate-400">Halo, <span id="userDisplayName" class="text-slate-200 font-semibold">-</span></p>
       </div>
       <div class="flex items-center gap-2">
         <span id="lastTradeBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
