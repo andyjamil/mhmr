@@ -3,16 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MHMR Pro - Multi-Account Control Panel</title>
+  <title>Aurum Engine - Control Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-4xl mx-auto p-4 md:p-6">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-400 text-2xl mb-3">
+          ⚡
+        </div>
+        <h1 class="text-2xl font-bold tracking-wide text-amber-400">AURUM ENGINE</h1>
+        <p class="text-xs text-slate-400 mt-1">Multi-Account XAUUSD Control Panel</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Username</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Masukkan username"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Password</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Masukkan password"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+        </div>
+        <p id="loginError" class="text-xs text-rose-400 hidden text-center"></p>
+        <button type="submit" id="btnLogin"
+          class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm transition">
+          MASUK KE DASHBOARD
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="appScreen" class="hidden max-w-5xl mx-auto p-4 md:p-6">
     <!-- Header -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-5">
       <div>
-        <h1 class="text-2xl font-bold text-blue-400">MHMR PRO MULTI-ACCOUNT</h1>
-        <p class="text-xs text-slate-400">Live MT5 Control Panel • Runner Mode • DD Max • Live Params</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-bold text-amber-400 tracking-wide">AURUM ENGINE</h1>
+          <span id="roleBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">USER</span>
+        </div>
+        <p class="text-xs text-slate-400">Halo, <span id="userDisplayName" class="text-slate-200 font-semibold">-</span></p>
       </div>
       <div class="flex items-center gap-2">
         <span id="lastTradeBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
@@ -21,9 +57,35 @@
         <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
           CONNECTING
         </span>
-        <span id="symbolBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40">
-          -
-        </span>
+        <button onclick="logout()" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN SUMMARY TABLE (Hanya muncul untuk Admin) -->
+    <div id="adminSummaryBox" class="hidden bg-slate-900 border border-amber-500/30 rounded-xl p-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold text-amber-400">Ringkasan Semua Akun (Admin View)</h2>
+        <div class="flex gap-4 text-xs">
+          <span class="text-slate-400">Total Profit Today: <b id="admTotalProfit" class="text-emerald-400">$0.00</b></span>
+          <span class="text-slate-400">Total Equity: <b id="admTotalEquity" class="text-white">$0.00</b></span>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="text-slate-400 border-b border-slate-800">
+              <th class="py-2 pr-3">Akun</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Equity</th>
+              <th class="py-2 pr-3">Profit Today</th>
+              <th class="py-2 pr-3">DD Max</th>
+              <th class="py-2">Floating</th>
+            </tr>
+          </thead>
+          <tbody id="adminSummaryBody" class="divide-y divide-slate-800/60"></tbody>
+        </table>
       </div>
     </div>
 
@@ -35,8 +97,9 @@
           <option value="">Menunggu data dari MT5...</option>
         </select>
       </div>
-      <div class="text-xs text-slate-400">
-        Total Akun Terhubung: <span id="accountCount" class="font-bold text-white">0</span>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span id="symbolBadge" class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-semibold">-</span>
+        <span>Terhubung: <b id="accountCount" class="text-white">0</b> akun</span>
       </div>
     </div>
 
@@ -113,7 +176,7 @@
         </div>
         <div>
           <span class="text-slate-500 block text-xs">Master Price</span>
-          <span id="masterPrice" class="font-mono text-sky-400">-</span>
+          <span id="masterPrice" class="font-mono text-amber-400">-</span>
         </div>
         <div>
           <span class="text-slate-500 block text-xs">Update Terakhir</span>
@@ -127,7 +190,7 @@
           <span id="progressText">0%</span>
         </div>
         <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-          <div id="progressBar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div id="progressBar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
     </div>
@@ -182,7 +245,7 @@
         </div>
       </div>
 
-      <button onclick="sendParams()" class="mt-4 w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-xs transition">
+      <button onclick="sendParams()" class="mt-4 w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-lg text-xs transition">
         💾 SIMPAN & KIRIM PARAMETER KE AKUN INI
       </button>
     </div>
@@ -190,35 +253,109 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxe_8dYF0gy8wlyOzjOfkRlw-YSfDdf168J47CJi8_riljoLoVM1v6ncnhla27XCOmJ/exec";
+    let session = JSON.parse(localStorage.getItem("aurum_session") || "null");
     let allAccounts = {};
-    let selectedAccountId = localStorage.getItem("mhmr_selected_acc") || "";
+    let selectedAccountId = localStorage.getItem("aurum_selected_acc") || "";
     let paramsLoadedForAccount = {};
+    let pollTimer = null;
+
+    function showApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("userDisplayName").textContent = session.name;
+      document.getElementById("roleBadge").textContent = session.role;
+
+      if (session.role === "admin") {
+        document.getElementById("adminSummaryBox").classList.remove("hidden");
+      } else {
+        document.getElementById("adminSummaryBox").classList.add("hidden");
+      }
+
+      fetchTelemetry();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(fetchTelemetry, 5000);
+    }
+
+    function logout() {
+      localStorage.removeItem("aurum_session");
+      session = null;
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ type: "login", username, password })
+        });
+        const data = await res.json();
+        if (data.ok && data.user) {
+          session = { ...data.user, pass: password };
+          localStorage.setItem("aurum_session", JSON.stringify(session));
+          showApp();
+        } else {
+          errEl.textContent = data.error || "Login gagal!";
+          errEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        errEl.textContent = "Gagal terhubung ke server.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "MASUK KE DASHBOARD";
+      }
+    }
 
     function onAccountChange() {
       const sel = document.getElementById("accountSelect");
       selectedAccountId = sel.value;
-      localStorage.setItem("mhmr_selected_acc", selectedAccountId);
-      paramsLoadedForAccount[selectedAccountId] = false; // Muat ulang parameter akun ini
+      localStorage.setItem("aurum_selected_acc", selectedAccountId);
+      paramsLoadedForAccount[selectedAccountId] = false;
       document.getElementById("cmdStatus").textContent = "";
       document.getElementById("paramStatus").textContent = "";
       renderSelectedAccount();
     }
 
+    function selectAccountFromTable(id) {
+      selectedAccountId = id;
+      localStorage.setItem("aurum_selected_acc", id);
+      paramsLoadedForAccount[id] = false;
+      document.getElementById("accountSelect").value = id;
+      renderSelectedAccount();
+    }
+
     async function sendCommand(cmd) {
       const statusEl = document.getElementById("cmdStatus");
-      if (!selectedAccountId) {
-        statusEl.textContent = "Pilih akun dulu";
-        return;
-      }
+      if (!selectedAccountId || !session) return;
       if (cmd === "CLOSE_CYCLE" && !confirm(`Yakin tutup siklus aktif akun #${selectedAccountId}?`)) return;
 
-      statusEl.textContent = `Mengirim ${cmd} ke #${selectedAccountId}...`;
+      statusEl.textContent = `Mengirim ${cmd}...`;
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ type: "command", accountId: selectedAccountId, command: cmd })
+          body: JSON.stringify({
+            type: "command",
+            username: session.username,
+            password: session.pass,
+            accountId: selectedAccountId,
+            command: cmd
+          })
         });
-        statusEl.textContent = `Terkirim ke #${selectedAccountId} (tunggu ~6 dtk)`;
+        const json = await res.json();
+        statusEl.textContent = json.ok ? `Terkirim (tunggu ~6 dtk)` : (json.error || "Gagal");
       } catch (err) {
         statusEl.textContent = "Gagal kirim perintah";
       }
@@ -226,10 +363,7 @@
 
     async function sendParams() {
       const statusEl = document.getElementById("paramStatus");
-      if (!selectedAccountId) {
-        statusEl.textContent = "Pilih akun dulu";
-        return;
-      }
+      if (!selectedAccountId || !session) return;
 
       const vals = [
         document.getElementById("pInitialLot").value,
@@ -250,13 +384,20 @@
       }
 
       const cmd = "PARAMS:" + vals.join(",");
-      statusEl.textContent = `Mengirim ke #${selectedAccountId}...`;
+      statusEl.textContent = `Mengirim...`;
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: "POST",
-          body: JSON.stringify({ type: "command", accountId: selectedAccountId, command: cmd })
+          body: JSON.stringify({
+            type: "command",
+            username: session.username,
+            password: session.pass,
+            accountId: selectedAccountId,
+            command: cmd
+          })
         });
-        statusEl.textContent = `Terkirim ke #${selectedAccountId}!`;
+        const json = await res.json();
+        statusEl.textContent = json.ok ? `Terkirim! Tunggu ~10 dtk` : (json.error || "Gagal");
       } catch (err) {
         statusEl.textContent = "Gagal mengirim";
       }
@@ -275,6 +416,35 @@
       document.getElementById("pPartialPct").value   = data.params.partialPct;
       document.getElementById("pLockPts").value      = data.params.lockPts;
       paramsLoadedForAccount[accId] = true;
+    }
+
+    function renderAdminTable(ids) {
+      if (session.role !== "admin") return;
+      let totalProfit = 0, totalEquity = 0;
+      const body = document.getElementById("adminSummaryBody");
+
+      body.innerHTML = ids.map(id => {
+        const d = allAccounts[id];
+        totalProfit += Number(d.profitToday || 0);
+        totalEquity += Number(d.equity || 0);
+        const ptColor = (d.profitToday || 0) >= 0 ? "text-emerald-400" : "text-rose-400";
+        const flColor = (d.basketProfit || 0) >= 0 ? "text-emerald-400" : "text-rose-400";
+        return `
+          <tr onclick="selectAccountFromTable('${id}')" class="hover:bg-slate-800/50 cursor-pointer">
+            <td class="py-2 pr-3 font-semibold text-white">${d.accountName || id}</td>
+            <td class="py-2 pr-3">${d.status === "RUNNING" ? '<span class="text-emerald-400">RUN</span>' : '<span class="text-amber-400">PAUSE</span>'}</td>
+            <td class="py-2 pr-3 font-mono">$${Number(d.equity || 0).toFixed(2)}</td>
+            <td class="py-2 pr-3 font-mono ${ptColor}">$${Number(d.profitToday || 0).toFixed(2)}</td>
+            <td class="py-2 pr-3 font-mono text-rose-400">${Number(d.ddMaxPercent || 0).toFixed(2)}%</td>
+            <td class="py-2 font-mono ${flColor}">$${Number(d.basketProfit || 0).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const tpEl = document.getElementById("admTotalProfit");
+      tpEl.textContent = `$${totalProfit.toFixed(2)}`;
+      tpEl.className = totalProfit >= 0 ? "text-emerald-400" : "text-rose-400";
+      document.getElementById("admTotalEquity").textContent = `$${totalEquity.toFixed(2)}`;
     }
 
     function renderSelectedAccount() {
@@ -344,11 +514,17 @@
     }
 
     async function fetchTelemetry() {
+      if (!session) return;
       try {
-        const res = await fetch(API_URL);
+        const url = `${API_URL}?u=${encodeURIComponent(session.username)}&p=${encodeURIComponent(session.pass)}`;
+        const res = await fetch(url);
         const json = await res.json();
-        allAccounts = json.accounts || {};
+        if (!json.ok) {
+          if (json.error === "Unauthorized") logout();
+          return;
+        }
 
+        allAccounts = json.accounts || {};
         const ids = Object.keys(allAccounts);
         document.getElementById("accountCount").textContent = ids.length;
 
@@ -358,7 +534,6 @@
           return;
         }
 
-        // Isi ulang dropdown hanya jika daftar akun berubah
         const currentOpts = Array.from(sel.options).map(o => o.value).join(",");
         if (currentOpts !== ids.join(",")) {
           sel.innerHTML = ids.map(id => {
@@ -369,18 +544,18 @@
 
         if (!selectedAccountId || !allAccounts[selectedAccountId]) {
           selectedAccountId = ids[0];
-          localStorage.setItem("mhmr_selected_acc", selectedAccountId);
+          localStorage.setItem("aurum_selected_acc", selectedAccountId);
         }
         sel.value = selectedAccountId;
 
+        renderAdminTable(ids);
         renderSelectedAccount();
       } catch (err) {
         console.error("Gagal mengambil data:", err);
       }
     }
 
-    fetchTelemetry();
-    setInterval(fetchTelemetry, 5000);
+    if (session) showApp();
   </script>
 </body>
 </html>
